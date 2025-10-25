@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campus Bus System — DB Schema Diagram</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Campus Bus System — Database Schema Diagram</h1>
+      <p class="subtitle">Click & inspect the boxes. This is a static HTML+CSS+SVG representation of the tables and their relations (PK → FK).</p>
+    </header>
+
+    <main>
+      <section class="legend">
+        <h2>Legend</h2>
+        <ul>
+          <li><strong>PK</strong> — Primary key</li>
+          <li><strong>FK</strong> — Foreign key (points to PK of another table)</li>
+          <li><strong>ENUM</strong> — limited set of values (example shown)</li>
+        </ul>
+        <p class="note">Notes: Students are stored in <code>users</code> with role = <code>student</code>. Driver record references users via <code>user_id</code>.</p>
+      </section>
+
+      <section class="diagram">
+        <!-- SVG layer for connectors (lines are generated dynamically by svg-connectors.js) -->
+        <svg id="connectors" viewBox="0 0 2000 1600" preserveAspectRatio="none" class="connectors">
+          <defs>
+            <!-- Arrowhead markers for each color -->
+            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <polygon points="0 0, 10 3, 0 6" fill="#2c3e50" />
+            </marker>
+            <marker id="arrowhead-green" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <polygon points="0 0, 10 3, 0 6" fill="#27ae60" />
+            </marker>
+            <marker id="arrowhead-red" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <polygon points="0 0, 10 3, 0 6" fill="#c0392b" />
+            </marker>
+            <marker id="arrowhead-purple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <polygon points="0 0, 10 3, 0 6" fill="#8e44ad" />
+            </marker>
+            <marker id="arrowhead-orange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <polygon points="0 0, 10 3, 0 6" fill="#f39c12" />
+            </marker>
+            <marker id="arrowhead-blue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <polygon points="0 0, 10 3, 0 6" fill="#2980b9" />
+            </marker>
+          </defs>
+        </svg>
+
+        <!-- Cards / Tables -->
+        <div class="card users" title="users: core user table">
+          <h3>users</h3>
+          <ul>
+            <li><strong>user_id</strong> (PK)</li>
+            <li>username (unique)</li>
+            <li>password_hash</li>
+            <li>registration_id</li>
+            <li>department_id (FK → departments.dept_Id)</li>
+            <li>phone_number</li>
+            <li>role (ENUM: admin, employee, student)</li>
+            <li>created_at, updated_at</li>
+          </ul>
+        </div>
+
+        <div class="card drivers" title="drivers: extension of users">
+          <h3>drivers</h3>
+          <ul>
+            <li><strong>user_id</strong> (PK, FK → users.user_id)</li>
+            <li>license_number (unique)</li>
+            <li>hire_date</li>
+            <li>status (active/inactive)</li>
+          </ul>
+        </div>
+
+        <div class="card buses" title="buses">
+          <h3>buses</h3>
+          <ul>
+            <li><strong>bus_id</strong> (PK)</li>
+            <li>bus_number (unique)</li>
+            <li>status (ENUM)</li>
+            <li>current_location_latitude/longitude</li>
+            <li>last_updated_at</li>
+          </ul>
+        </div>
+
+        <div class="card routes" title="routes">
+          <h3>routes</h3>
+          <ul>
+            <li><strong>route_id</strong> (PK)</li>
+            <li>route_name</li>
+            <li>start_point, end_point</li>
+            <li>shift (morning/evening)</li>
+            <li>is_active (boolean)</li>
+          </ul>
+        </div>
+
+        <div class="card stops" title="stops">
+          <h3>stops</h3>
+          <ul>
+            <li><strong>stop_id</strong> (PK)</li>
+            <li>stop_name</li>
+            <li>latitude, longitude</li>
+            <li>campus_zone</li>
+          </ul>
+        </div>
+
+        <div class="card route_stops" title="route_stops sequence mapping">
+          <h3>route_stops</h3>
+          <ul>
+            <li><strong>(route_id, stop_sequence)</strong> (PK)</li>
+            <li>route_id (FK → routes.route_id)</li>
+            <li>stop_id (FK → stops.stop_id)</li>
+            <li>stop_sequence (int)</li>
+          </ul>
+        </div>
+
+        <div class="card route_assignments" title="route_assignments: bus + driver assigned to a route">
+          <h3>route_assignments</h3>
+          <ul>
+            <li><strong>assignment_id</strong> (PK)</li>
+            <li>bus_id (FK → buses.bus_id)</li>
+            <li>driver_id (FK → drivers.user_id)</li>
+            <li>route_id (FK → routes.route_id)</li>
+            <li>start_date, end_date</li>
+            <li>schedule_time (daily departure)</li>
+          </ul>
+        </div>
+
+        <div class="card bus_location_logs" title="bus_location_logs: GPS timeseries">
+          <h3>bus_location_logs</h3>
+          <ul>
+            <li><strong>log_id</strong> (PK)</li>
+            <li>bus_id (FK → buses.bus_id)</li>
+            <li>latitude, longitude</li>
+            <li>recorded_at (timestamp)</li>
+          </ul>
+        </div>
+
+        <div class="card stop_arrivals" title="stop_arrivals: ETA and arrival status per assignment + stop">
+          <h3>stop_arrivals</h3>
+          <ul>
+            <li><strong>stop_arrival_id</strong> (PK)</li>
+            <li>assignment_id (FK → route_assignments.assignment_id)</li>
+            <li>stop_id (FK → stops.stop_id)</li>
+            <li>estimated_arrival_time, actual_arrival_time</li>
+            <li>status (scheduled, arrived, missed)</li>
+          </ul>
+        </div>
+
+        <div class="card student_location_logs" title="student_location_logs: student position history">
+          <h3>student_location_logs</h3>
+          <ul>
+            <li><strong>log_id</strong> (PK)</li>
+            <li>student_id (FK → users.user_id)</li>
+            <li>latitude, longitude</li>
+            <li>recorded_at</li>
+          </ul>
+        </div>
+
+        <div class="card notifications" title="notifications sent to users">
+          <h3>notifications</h3>
+          <ul>
+            <li><strong>notification_id</strong> (PK)</li>
+            <li>user_id (FK → users.user_id)</li>
+            <li>title, message</li>
+            <li>related_route_id (nullable), related_bus_id (nullable)</li>
+            <li>notification_type (ENUM)</li>
+            <li>is_read, created_at</li>
+          </ul>
+        </div>
+
+        <div class="card lost_found" title="lost & found items">
+          <h3>lost_found_items</h3>
+          <ul>
+            <li><strong>item_id</strong> (PK)</li>
+            <li>reported_by (FK → users.user_id)</li>
+            <li>item_description</li>
+            <li>date_reported, date_claimed (nullable)</li>
+          </ul>
+        </div>
+
+        <div class="card feedbacks" title="feedback table">
+          <h3>feedbacks</h3>
+          <ul>
+            <li><strong>feedback_id</strong> (PK)</li>
+            <li>user_id (FK → users.user_id)</li>
+            <li>feedback_type (ENUM: complaint, suggestion)</li>
+            <li>content</li>
+            <li>submitted_at, resolved_at (nullable)</li>
+          </ul>
+        </div>
+
+      </section>
+
+      <section class="notes">
+        <h2>Indexing & Design Notes</h2>
+        <ul>
+          <li>Index FK columns commonly used in joins (e.g., <code>route_assignments.driver_id</code>, <code>notifications.user_id</code>).</li>
+          <li>Partition <code>bus_location_logs</code> by date; consider a timeseries DB for high-frequency GPS.</li>
+          <li>Store sensitive info (passwords) as hashed values and enforce RBAC in application layer.</li>
+        </ul>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>Export tip: open this file in a browser and use the browser's print-to-PDF or a full-page screenshot tool to export the diagram.</p>
+    </footer>
+    <!-- layout for card positioning -->
+    <script src="layout.js"></script>
+    <script src="svg-connectors.js"></script>
+  </body>
+</html>

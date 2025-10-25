@@ -1,0 +1,52 @@
+/* Basic page layout */
+:root{
+  --bg:#f6f9fb;
+  --card:#ffffff;
+  --accent:#2c3e50;
+  --muted:#7f8c8d;
+}
+*{box-sizing:border-box}
+body{font-family:Segoe UI, Roboto, Arial, sans-serif;margin:0;background:var(--bg);color:var(--accent)}
+header{padding:20px 24px;border-bottom:1px solid #e1e8ee;background:linear-gradient(90deg,#fff, #fbfdff)}
+header h1{margin:0;font-size:20px}
+.subtitle{margin:6px 0 0;color:var(--muted)}
+main{padding:20px;display:flex;gap:20px;flex-direction:column}
+.legend{max-width:980px;background:var(--card);padding:12px;border-radius:8px;box-shadow:0 1px 4px rgba(44,62,80,0.06)}
+.diagram{position:relative;background:transparent;min-height:820px}
+.connectors{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+
+/* card styles and fixed positions for layout */
+.card{position:absolute;width:220px;background:var(--card);padding:10px;border-radius:6px;box-shadow:0 6px 18px rgba(2,6,23,0.06);border:1px solid rgba(44,62,80,0.06)}
+.card h3{margin:0 0 6px;font-size:14px}
+.card ul{margin:0;padding:0 0 0 16px;font-size:13px;color:#2f3b45}
+.card li{margin:6px 0}
+
+/* Positioning the table cards roughly to form a readable graph */
+.users{left:40px;top:80px}
+.drivers{left:320px;top:180px}
+.buses{left:520px;top:120px}
+.routes{left:900px;top:80px}
+.stops{left:1020px;top:220px}
+.route_stops{left:760px;top:300px}
+.route_assignments{left:520px;top:300px}
+.bus_location_logs{left:520px;top:560px}
+.stop_arrivals{left:860px;top:520px}
+.student_location_logs{left:360px;top:520px}
+.notifications{left:20px;top:480px}
+.lost_found{left:20px;top:560px}
+.feedbacks{left:20px;top:640px}
+
+.notes{max-width:980px;background:var(--card);padding:12px;border-radius:8px;box-shadow:0 1px 4px rgba(44,62,80,0.06);margin-top:8px}
+footer{padding:18px 24px;color:var(--muted)}
+
+/* Small responsive adjustments */
+@media (max-width:1100px){
+  .card{width:200px}
+}
+@media (max-width:800px){
+  main{padding:12px}
+  .diagram{min-height:1400px}
+  /* stack cards vertically on narrow screens */
+  .card{position:static;margin:10px 0}
+  .connectors{display:none}
+}
